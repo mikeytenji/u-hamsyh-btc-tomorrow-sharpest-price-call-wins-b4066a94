@@ -8,6 +8,10 @@ if (ENTRY.length < 1 || ENTRY.length > 400) {
   throw new Error("entry length out of range");
 }
 
+if (ENTRY.trim().length === 0) {
+  throw new Error("entry is whitespace only");
+}
+
 for (const ch of ENTRY) {
   const code = ch.codePointAt(0) as number;
   if ((code < 32 && code !== 10) || code === 127) {
@@ -20,4 +24,5 @@ const outEnv = process.env.MAKEFUN_OUTPUT_DIR || "output";
 const outDir = path.isAbsolute(outEnv) ? outEnv : path.join(botDir, outEnv);
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, "entry.txt"), ENTRY + NEWLINE, "utf8");
+fs.chmodSync(path.join(outDir, "entry.txt"), 0o644);
 process.stdout.write(ENTRY + NEWLINE);
